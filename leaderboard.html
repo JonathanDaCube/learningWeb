@@ -8,6 +8,10 @@
 </head>
 <body>
   <nav class="site-nav" aria-label="網站導覽">
+    <div class="sidebar-account">
+      <span id="user-name"></span>
+      <button id="signout-btn" class="btn ghost" style="display:none">登出</button>
+    </div>
     <div class="nav-links desktop-nav">
       <a href="index.html">每日測驗</a>
       <a href="leaderboard.html" aria-current="page">排行榜</a>
@@ -22,7 +26,7 @@
   </nav>
   <main class="container">
     <h1>排行榜</h1>
-    <p>每日與每週排名按答對題數總和排序，平均分數為各次測驗百分比的平均值。日期使用 UTC，每週由星期一開始。</p>
+    <p>每日與每週排名按答對題數總和排序，平均分數為各次測驗百分比的平均值。日期使用香港時間（UTC+8），每天從午夜開始，每週由星期一開始。</p>
     <p>連續紀錄計算截至今天或昨天的連續天數，以及截至本週或上週的連續週數。</p>
     <div class="leaderboard-controls">
       <label for="leaderboard-period">排名時段</label>

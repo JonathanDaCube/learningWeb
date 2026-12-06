@@ -1,4 +1,4 @@
-import { auth, onAuthStateChanged, rtdb, ref, get } from './firebase-config.js';
+import { auth, onAuthStateChanged, signOut as firebaseSignOut, rtdb, ref, get } from './firebase-config.js';
 import { syncLeaderboard } from './leaderboard-data.js';
 import { rankLeaderboard } from './leaderboard-math.mjs';
 
@@ -6,6 +6,8 @@ const period = document.getElementById('leaderboard-period');
 const status = document.getElementById('leaderboard-status');
 const table = document.getElementById('leaderboard-table');
 const body = table.querySelector('tbody');
+const userName = document.getElementById('user-name');
+const signoutBtn = document.getElementById('signout-btn');
 let users = {};
 let syncFailed = false;
 
@@ -32,6 +34,16 @@ onAuthStateChanged(auth, async user => {
     window.location.href = 'signin/index.html';
     return;
   }
+  userName.textContent = user.displayName || user.email || '';
+  signoutBtn.style.display = 'inline-block';
+  signoutBtn.addEventListener('click', async () => {
+    try {
+      await firebaseSignOut(auth);
+      window.location.href = 'signin/index.html';
+    } catch (err) {
+      console.error('Sign out failed', err);
+    }
+  });
   try {
     await syncLeaderboard(user);
   } catch (err) {

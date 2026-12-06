@@ -14,10 +14,11 @@ import {
 } from './firebase-config.js';
 import { syncLeaderboard } from './leaderboard-data.js';
 import { getDailyQuiz } from './daily-quiz-data.js';
+import { hongKongDate } from './hong-kong-date.mjs';
 
 const QUIZ_KEY = 'chinese-daily-quiz-scores';
 const LANG_KEY = 'chinese-quiz-lang';
-const TODAY = new Date().toISOString().slice(0,10); // YYYY-MM-DD
+const TODAY = hongKongDate();
 
 let currentLang = localStorage.getItem(LANG_KEY) || 'traditional';
 let currentUser = null; // firebase user
@@ -30,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const passageEl = document.getElementById('passage');
   const form = document.getElementById('questions-form');
   const submitBtn = document.getElementById('submit-btn');
-  const resetTodayBtn = document.getElementById('reset-today-btn');
   const resultEl = document.getElementById('result');
   const historyTableBody = document.querySelector('#history-table tbody');
   const langSelect = document.getElementById('lang-select');
@@ -73,13 +73,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       quiz = (await getDailyQuiz(TODAY)).quiz;
-      if (new Date().toISOString().slice(0, 10) !== TODAY) {
+      if (hongKongDate() !== TODAY) {
         quiz = null;
-        throw new Error('UTC date changed while loading the quiz');
+        throw new Error('Hong Kong date changed while loading the quiz');
       }
       loadQuiz(currentLang);
       quizStatus.textContent = '';
-      resetTodayBtn.disabled = false;
       await showResultFor(TODAY);
     } catch (err) {
       console.error('Failed to load daily quiz', err);
@@ -141,7 +140,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     submitBtn.textContent = (lang === 'simplified') ? '提交并评分' : '提交並評分';
-    resetTodayBtn.textContent = (lang === 'simplified') ? '重置今日尝试' : '重置今日嘗試';
 
     if (langSelect) langSelect.value = currentLang;
   }
@@ -237,10 +235,9 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (!quiz) return;
-    if (new Date().toISOString().slice(0, 10) !== TODAY) {
+    if (hongKongDate() !== TODAY) {
       quizStatus.textContent = '日期已變更，請重新載入頁面以取得今日測驗。';
       disableForm();
-      resetTodayBtn.disabled = true;
       return;
     }
 
@@ -254,6 +251,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (unanswered > 0) {
       if (!confirm((currentLang === 'simplified') ? `你还有 ${unanswered} 道题未作答，确认提交并计分吗？` : `你還有 ${unanswered} 道題未作答，確認提交並計分嗎？`)) return;
+    }
+
+    if (hongKongDate() !== TODAY) {
+      quizStatus.textContent = '日期已變更，請重新載入頁面以取得今日測驗。';
+      disableForm();
+      return;
     }
 
     let correct = 0;
@@ -279,24 +282,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resultEl.innerHTML = (currentLang === 'simplified') ? `<strong>完成！</strong> 你的得分： ${percentage}% （${correct}/${total}）` : `<strong>完成！</strong> 你的得分： ${percentage}% （${correct}/${total}）`;
     disableForm();
-    await renderHistory();
-  });
-
-  resetTodayBtn.addEventListener('click', async ()=>{
-    if (!quiz || new Date().toISOString().slice(0, 10) !== TODAY) {
-      quizStatus.textContent = '日期已變更，請重新載入頁面以取得今日測驗。';
-      disableForm();
-      resetTodayBtn.disabled = true;
-      return;
-    }
-    if (!confirm((currentLang === 'simplified') ? '确定要清除今日的记录，让今日可以重新答题吗？' : '確定要清除今日的記錄，讓今日可以重新答題嗎？')) return;
-    // remove local
-    const all = getStoredScoresLocal();
-    delete all[TODAY];
-    localStorage.setItem(QUIZ_KEY, JSON.stringify(all));
-    // remove cloud (optional) - skipping deletion for safety
-    resultEl.innerHTML = '';
-    enableForm();
     await renderHistory();
   });
 

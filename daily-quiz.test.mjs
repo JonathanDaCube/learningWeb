@@ -35,6 +35,52 @@ test('new quiz bank contains the requested formats with ten valid questions each
     .flatMap(id => seed[id].simplified.questions.map(question => question.a))), new Set([0, 1, 2]));
 });
 
+test('daily questions are selected and ordered consistently across visitors and languages', async () => {
+  const storedQuiz = structuredClone(original);
+  const storage = {
+    readSelection: async () => 'original',
+    readQuizzes: async () => ({}),
+    readQuiz: async () => storedQuiz,
+    claimSelection: async () => null
+  };
+
+  const first = (await loadDailyQuiz('2026-11-15', storage)).quiz;
+  const again = (await loadDailyQuiz('2026-11-15', storage)).quiz;
+  const nextDay = (await loadDailyQuiz('2026-11-16', storage)).quiz;
+  const indexes = first.traditional.questions.map(question =>
+    storedQuiz.traditional.questions.indexOf(question));
+  assert.equal(indexes.length, 5);
+  assert.equal(new Set(indexes).size, 5);
+  assert.deepEqual(first, again);
+  assert.deepEqual(first.simplified.questions, indexes.map(index => storedQuiz.simplified.questions[index]));
+  assert.notDeepEqual(first.traditional.questions, nextDay.traditional.questions);
+  const seen = new Set(indexes);
+  for (let day = 1; day <= 30; day++) {
+    const date = `2026-11-${String(day).padStart(2, '0')}`;
+    const quiz = (await loadDailyQuiz(date, storage)).quiz;
+    for (const question of quiz.traditional.questions) {
+      seen.add(storedQuiz.traditional.questions.indexOf(question));
+    }
+  }
+  assert.deepEqual([...seen].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(storedQuiz.traditional.questions.length, 10);
+  assert.deepEqual(storedQuiz, original);
+});
+
+test('quizzes with fewer than five questions retain all questions', async () => {
+  const shortQuiz = structuredClone(original);
+  for (const language of ['traditional', 'simplified']) {
+    shortQuiz[language].questions = shortQuiz[language].questions.slice(0, 3);
+  }
+  const result = await loadDailyQuiz('2026-11-15', {
+    readSelection: async () => 'short',
+    readQuiz: async () => shortQuiz
+  });
+  assert.equal(result.quiz.traditional.questions.length, 3);
+  assert.equal(new Set(result.quiz.traditional.questions).size, 3);
+  assert.equal(validateQuiz(result.quiz), true);
+});
+
 test('first visitor selects a valid quiz and later visitors reuse it', async () => {
   const bank = { a: original, b: original, invalid: {} };
   let selected = null;
