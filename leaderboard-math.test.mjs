@@ -25,6 +25,20 @@ test('daily and weekly rankings use the selected UTC period and score averages',
   assert.deepEqual([weekly[2].dailyStreak, weekly[2].weeklyStreak], [1, 1]);
 });
 
+test('all-time rankings include every valid score up to today', () => {
+  const rows = rankLeaderboard({
+    a: { displayName: 'Ada', scores: {
+      '2026-11-15': score(8), '2026-11-14': score(6), '2026-11-09': score(4),
+      '2026-11-16': score(10)
+    } },
+    b: { displayName: 'Bo', scores: { '2026-11-15': score(9) } }
+  }, 'all-time', '2026-11-15');
+
+  assert.deepEqual(rows.map(row => [row.name, row.total, row.average]), [
+    ['Ada', 18, 60], ['Bo', 9, 90]
+  ]);
+});
+
 test('streaks expire after a missed period and ignore future dates', () => {
   const result = rankLeaderboard({
     a: { scores: { '2026-11-09': score(5), '2026-11-16': score(10), '2026-10-25': score(5) } }

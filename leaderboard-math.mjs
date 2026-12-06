@@ -30,13 +30,13 @@ export function validScores(scores) {
 
 export function rankLeaderboard(users, period, today = new Date().toISOString().slice(0, 10)) {
   const day = dateNumber(today);
-  if (!Number.isFinite(day) || !['daily', 'weekly'].includes(period)) {
+  if (!Number.isFinite(day) || !['daily', 'weekly', 'all-time'].includes(period)) {
     throw new Error('Invalid leaderboard period or date');
   }
   const start = period === 'daily' ? day : weekStart(day);
   return Object.entries(users || {}).flatMap(([uid, user]) => {
     const scores = validScores(user && user.scores).filter(([date]) => dateNumber(date) <= day);
-    const inPeriod = scores.filter(([date]) => dateNumber(date) >= start);
+    const inPeriod = period === 'all-time' ? scores : scores.filter(([date]) => dateNumber(date) >= start);
     if (!inPeriod.length) return [];
     const days = new Set(scores.map(([date]) => dateNumber(date)));
     const weeks = new Set([...days].map(weekStart));
