@@ -8,8 +8,15 @@ const table = document.getElementById('leaderboard-table');
 const body = table.querySelector('tbody');
 const userName = document.getElementById('user-name');
 const signoutBtn = document.getElementById('signout-btn');
+const langSelect = document.getElementById('lang-select');
+const LANG_KEY = 'chinese-quiz-lang';
 let users = {};
 let syncFailed = false;
+
+langSelect.value = localStorage.getItem(LANG_KEY) || 'traditional';
+langSelect.addEventListener('change', () => {
+  localStorage.setItem(LANG_KEY, langSelect.value);
+});
 
 function render() {
   const rows = rankLeaderboard(users, period.value);
