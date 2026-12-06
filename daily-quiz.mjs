@@ -1,3 +1,5 @@
+const MAX_QUESTIONS_PER_QUIZ = 5;
+
 function validTranslation(translation) {
   return translation && typeof translation.title === 'string' &&
     typeof translation.passage === 'string' &&
@@ -18,6 +20,24 @@ export function validateQuiz(quiz) {
   );
 }
 
+function questionIndexes(date, id, count) {
+  // Seed the shuffle from the shared daily selection so every visitor sees the same order.
+  let state = 2166136261;
+  for (const char of JSON.stringify([date, id])) {
+    state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0;
+  }
+  const indexes = Array.from({ length: count }, (_, index) => index);
+  for (let i = indexes.length - 1; i > 0; i--) {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let value = Math.imul(state ^ (state >>> 15), state | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    const random = ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    const j = Math.floor(random * (i + 1));
+    [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+  }
+  return indexes.slice(0, MAX_QUESTIONS_PER_QUIZ);
+}
+
 export async function loadDailyQuiz(date, { readSelection, readQuizzes, readQuiz, claimSelection, random = Math.random }) {
   let id = await readSelection(date);
   if (id === null) {
@@ -30,5 +50,13 @@ export async function loadDailyQuiz(date, { readSelection, readQuizzes, readQuiz
   if (typeof id !== 'string' || !id) throw new Error('Invalid daily quiz selection');
   const quiz = await readQuiz(id);
   if (!validateQuiz(quiz)) throw new Error('Selected quiz is missing or invalid');
-  return { id, quiz };
+  const indexes = questionIndexes(date, id, quiz.traditional.questions.length);
+  const shortenedQuiz = Object.fromEntries(['traditional', 'simplified'].map(language => [
+    language,
+    {
+      ...quiz[language],
+      questions: indexes.map(index => quiz[language].questions[index])
+    }
+  ]));
+  return { id, quiz: { ...quiz, ...shortenedQuiz } };
 }

@@ -8,6 +8,10 @@
 </head>
 <body>
   <nav class="site-nav" aria-label="網站導覽">
+    <div class="sidebar-account">
+      <span id="user-name"></span>
+      <button id="signout-btn" class="btn ghost" style="display:none">登出</button>
+    </div>
     <div class="nav-links desktop-nav">
       <a href="index.html" aria-current="page">每日測驗</a>
       <a href="leaderboard.html">排行榜</a>
@@ -19,25 +23,22 @@
         <a href="leaderboard.html">排行榜</a>
       </div>
     </details>
+    <div class="sidebar-bottom">
+      <div class="lang-select">
+        <label for="lang-select">語言</label>
+        <select id="lang-select" aria-label="選擇語言">
+          <option value="traditional">繁體</option>
+          <option value="simplified">简体</option>
+        </select>
+      </div>
+    </div>
   </nav>
   <main class="container">
     <header class="top">
       <h1>每日中文閱讀測驗</h1>
-
-      <div class="user-controls">
-        <span id="user-name" aria-hidden="true"></span>
-        <button id="signout-btn" class="btn ghost" style="display:none">登出</button>
-        <div class="lang-select">
-          <label for="lang-select">語言</label>
-          <select id="lang-select" aria-label="選擇語言">
-            <option value="traditional">繁體</option>
-            <option value="simplified">简体</option>
-          </select>
-        </div>
-      </div>
     </header>
 
-    <p class="intro">閱讀下面的短文並回答十個問題。每天只能做一次測驗。完成後會給出得分並保存到雲端（Firebase）與瀏覽器本地歷史記錄。</p>
+    <p class="intro">閱讀下面的短文並回答最多五個問題。每天只能做一次測驗，每天從香港時間午夜開始。完成後會給出得分並保存到雲端（Firebase）與瀏覽器本地歷史記錄。</p>
     <p id="leaderboard-sync-status" role="status"></p>
 
     <section id="quiz-area">
@@ -49,7 +50,6 @@
 
       <div class="actions">
         <button id="submit-btn" class="btn" disabled>提交並評分</button>
-        <button id="reset-today-btn" class="btn ghost" disabled>重置今日嘗試</button>
       </div>
 
       <div id="result" class="result" aria-live="polite"></div>

@@ -1,3 +1,5 @@
+import { hongKongDate } from './hong-kong-date.mjs';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 function dateNumber(date) {
@@ -28,7 +30,7 @@ export function validScores(scores) {
   );
 }
 
-export function rankLeaderboard(users, period, today = new Date().toISOString().slice(0, 10)) {
+export function rankLeaderboard(users, period, today = hongKongDate()) {
   const day = dateNumber(today);
   if (!Number.isFinite(day) || !['daily', 'weekly', 'all-time'].includes(period)) {
     throw new Error('Invalid leaderboard period or date');

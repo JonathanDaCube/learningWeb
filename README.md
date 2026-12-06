@@ -3,7 +3,7 @@ Answer some questions every day.
 
 ## Leaderboard
 
-The leaderboard ranks signed-in users by correct answers for the current UTC day or Monday–Sunday week. Average score is the mean quiz percentage for that period; daily and weekly streaks count consecutive completed days or weeks, including the previous day or week if the current one is not yet complete.
+The leaderboard ranks signed-in users by correct answers for the current Hong Kong time (UTC+8) day or Monday–Sunday week. Average score is the mean quiz percentage for that period; daily and weekly streaks count consecutive completed days or weeks, including the previous day or week if the current one is not yet complete. Existing scores retain their recorded dates.
 
 On sign-in and after a cloud score is saved, the app copies the user's Google display name and score totals (not answers, email, or profile information) to `leaderboard/{uid}`. Existing cloud history appears after that user visits the quiz or leaderboard. Local-only scores are not published. Signed-in users can read these public summaries. Configure Firebase Realtime Database rules to allow authenticated reads of `leaderboard` and writes only to `leaderboard/$uid` where `auth.uid === $uid`; preserve the existing rules for other paths. Client-written scores are not protected against manipulation by their owner.
 
@@ -22,7 +22,7 @@ The rules are not deployed automatically. The existing signup code stores a pass
 
 ## Daily quizzes
 
-Quizzes live under `quizzes/{quizId}` in Realtime Database; `quiz-seed.json` contains the original passage, 20 reading, main-idea, and fill-in-the-blank quizzes, and two quizzes with 20 true/false/not-given questions in total. Each quiz needs `traditional` and `simplified` versions with matching question and choice order and zero-based answer indexes. Add more quizzes to the seed file or use the Firebase console. Do not edit or delete a quiz while it is in use, since daily selections reference its ID.
+Quizzes live under `quizzes/{quizId}` in Realtime Database; `quiz-seed.json` contains 23 quizzes with ten questions each: one original passage, seven reading, six main-idea, seven fill-in-the-blank, and two true/false/not-given quizzes. Each quiz needs `traditional` and `simplified` versions with matching question and choice order and zero-based answer indexes. The app selects and shuffles up to five questions deterministically from the quiz ID and Hong Kong date, so every visitor sees the same questions in the same order that day. Add more quizzes to the seed file or use the Firebase console. Do not edit or delete a quiz while it is in use, since daily selections reference its ID.
 
 After reviewing and deploying the rules, an authorized administrator can import the seed without replacing unrelated quiz IDs:
 
@@ -30,4 +30,4 @@ After reviewing and deploying the rules, an authorized administrator can import 
 firebase database:update /quizzes quiz-seed.json
 ```
 
-This overwrites any existing quiz with the same ID. The first signed-in visitor of each UTC day randomly selects a valid quiz; a transaction stores its ID under `dailyQuizzes/{YYYY-MM-DD}` so concurrent visitors see the same passage. At least one quiz must be imported before the page can load. A single quiz will naturally repeat every day. Clients can read answers and create a daily selection, so this is not tamper-proof; trusted server-side selection and grading would be needed for competitive use. Dates use the visitor's device clock.
+This overwrites any existing quiz with the same ID. The first signed-in visitor of each Hong Kong day randomly selects a valid quiz; a transaction stores its ID under `dailyQuizzes/{YYYY-MM-DD}` so concurrent visitors see the same passage. A new day starts at midnight in Hong Kong (UTC+8); an open quiz must be reloaded after the date changes. At least one quiz must be imported before the page can load. A single quiz will naturally repeat every day. Clients can read answers and create a daily selection, so this is not tamper-proof; trusted server-side selection and grading would be needed for competitive use. Dates use the visitor's device clock.
