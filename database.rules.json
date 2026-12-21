@@ -26,9 +26,15 @@
     "leaderboard": {
       ".read": "auth != null",
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('profiles').child($uid).child('showOnLeaderboard').val() !== false)",
         "displayName": {
           ".validate": "newData.isString()"
+        },
+        "grade": {
+          ".validate": "newData.isString() && newData.val().matches(/^S[1-6]$/)"
+        },
+        "classLetter": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-E]$/) && newData.parent().child('grade').exists()"
         },
         "scores": {
           "$date": {

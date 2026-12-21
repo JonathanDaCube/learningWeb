@@ -30,6 +30,18 @@ export function validScores(scores) {
   );
 }
 
+export function filterLeaderboard(users, group) {
+  if (!group) return users;
+  if (/^S[1-6]$/.test(group)) {
+    return Object.fromEntries(Object.entries(users || {}).filter(([, user]) => user?.grade === group));
+  }
+  if (/^[1-6][A-E]$/.test(group)) {
+    return Object.fromEntries(Object.entries(users || {}).filter(([, user]) =>
+      user?.grade === `S${group[0]}` && user?.classLetter === group[1]));
+  }
+  throw new Error('Invalid leaderboard group');
+}
+
 export function rankLeaderboard(users, period, today = hongKongDate()) {
   const day = dateNumber(today);
   if (!Number.isFinite(day) || !['daily', 'weekly', 'all-time'].includes(period)) {
@@ -44,9 +56,12 @@ export function rankLeaderboard(users, period, today = hongKongDate()) {
     const weeks = new Set([...days].map(weekStart));
     const total = inPeriod.reduce((sum, [, score]) => sum + score.correct, 0);
     const average = inPeriod.reduce((sum, [, score]) => sum + score.correct / score.total * 100, 0) / inPeriod.length;
+    const grade = /^S[1-6]$/.test(user?.grade) ? user.grade : '';
+    const className = grade && /^[A-E]$/.test(user?.classLetter) ? `${grade[1]}${user.classLetter}` : grade || '—';
     return [{
       uid,
       name: typeof user.displayName === 'string' && user.displayName.trim() ? user.displayName : '學習者',
+      className,
       total,
       average,
       dailyStreak: streak(days, day, DAY),
