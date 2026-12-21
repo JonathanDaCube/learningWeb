@@ -23,10 +23,22 @@ h1{margin:0}
 .desktop-nav{margin-top:0}
 .mobile-nav{display:none}
 .sidebar-account{display:flex;flex-direction:column;align-items:flex-start;gap:8px;overflow-wrap:anywhere;padding:12px;border-radius:8px;background:#fff0bf}
+.account-actions{display:flex;align-items:center;gap:8px}
+.account-status{font-size:14px;color:#784d08}
+.settings-btn{font-size:20px;line-height:1;padding:8px}
+.settings-dialog{width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;border:1px solid #d8c99e;border-radius:10px;background:#fffdf7;color:#292316;box-shadow:0 6px 24px rgba(92,65,15,0.2)}
+.settings-dialog::backdrop{background:rgba(41,35,22,0.45)}
+.settings-dialog h2{margin-top:0}
+.settings-dialog form{display:flex;flex-direction:column;gap:12px}
+.settings-dialog label:not(.settings-checkbox){display:flex;flex-direction:column;gap:4px}
+.settings-dialog input:not([type="checkbox"]),.settings-dialog select{font:inherit;padding:8px;border:1px solid #d8c99e;border-radius:6px;background:#fff;color:#292316}
+.settings-checkbox{display:flex;align-items:center;gap:8px}
+.settings-hint{margin:0;font-size:14px}
+#settings-status{margin:0}
 .sidebar-bottom{position:sticky;bottom:0;margin-top:auto;padding:12px;border-radius:8px;background:#fff0bf}
 .nav-links a{color:#80550c;text-decoration:none}
 .nav-links a[aria-current="page"]{font-weight:700;color:#292316}
-.leaderboard-controls{display:flex;gap:8px;align-items:center}
+.leaderboard-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .leaderboard-controls select{padding:6px 8px}
 .table-scroll{overflow-x:auto}
 #leaderboard-table{width:100%;border-collapse:collapse;white-space:nowrap}

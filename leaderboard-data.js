@@ -1,11 +1,10 @@
-import { rtdb, ref, get, update } from './firebase-config.js';
-import { validScores } from './leaderboard-math.mjs';
+import { rtdb, ref, get, set } from './firebase-config.js';
+import { publishLeaderboard } from './account-settings-model.mjs';
 
 export async function syncLeaderboard(user) {
-  const snapshot = await get(ref(rtdb, `users/${user.uid}/scores`));
-  const changes = { displayName: user.displayName || '學習者' };
-  for (const [date, score] of validScores(snapshot.val())) {
-    changes[`scores/${date}`] = { correct: score.correct, total: score.total };
-  }
-  await update(ref(rtdb, `leaderboard/${user.uid}`), changes);
+  await publishLeaderboard(user, {
+    readProfile: async () => (await get(ref(rtdb, `profiles/${user.uid}`))).val(),
+    readScores: async () => (await get(ref(rtdb, `users/${user.uid}/scores`))).val(),
+    writeEntry: entry => set(ref(rtdb, `leaderboard/${user.uid}`), entry)
+  });
 }

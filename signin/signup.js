@@ -11,6 +11,8 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
+  document.getElementById('username').value = user.displayName || '';
+
   // proceed, user must be the just-signed-in Google user
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

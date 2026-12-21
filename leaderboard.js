@@ -1,8 +1,10 @@
 import { auth, onAuthStateChanged, signOut as firebaseSignOut, rtdb, ref, get } from './firebase-config.js';
 import { syncLeaderboard } from './leaderboard-data.js';
-import { rankLeaderboard } from './leaderboard-math.mjs';
+import { filterLeaderboard, rankLeaderboard } from './leaderboard-math.mjs';
+import { setupAccountSettings } from './account-settings.js';
 
 const period = document.getElementById('leaderboard-period');
+const group = document.getElementById('leaderboard-group');
 const status = document.getElementById('leaderboard-status');
 const table = document.getElementById('leaderboard-table');
 const body = table.querySelector('tbody');
@@ -19,11 +21,11 @@ langSelect.addEventListener('change', () => {
 });
 
 function render() {
-  const rows = rankLeaderboard(users, period.value);
+  const rows = rankLeaderboard(filterLeaderboard(users, group.value), period.value);
   body.replaceChildren();
   rows.forEach((row, index) => {
     const tr = document.createElement('tr');
-    [index + 1, row.name, row.total, `${row.average.toFixed(1)}%`, row.dailyStreak, row.weeklyStreak].forEach(value => {
+    [index + 1, row.name, row.className, row.total, `${row.average.toFixed(1)}%`, row.dailyStreak, row.weeklyStreak].forEach(value => {
       const td = document.createElement('td');
       td.textContent = value;
       tr.appendChild(td);
@@ -36,6 +38,15 @@ function render() {
 }
 
 period.addEventListener('change', render);
+group.addEventListener('change', render);
+
+async function loadLeaderboard() {
+  const snapshot = await get(ref(rtdb, 'leaderboard'));
+  users = snapshot.val() || {};
+  period.disabled = false;
+  render();
+}
+
 onAuthStateChanged(auth, async user => {
   if (!user) {
     window.location.href = 'signin/index.html';
@@ -43,6 +54,10 @@ onAuthStateChanged(auth, async user => {
   }
   userName.textContent = user.displayName || user.email || '';
   signoutBtn.style.display = 'inline-block';
+  setupAccountSettings(user, async () => {
+    syncFailed = false;
+    await loadLeaderboard();
+  });
   signoutBtn.addEventListener('click', async () => {
     try {
       await firebaseSignOut(auth);
@@ -58,10 +73,7 @@ onAuthStateChanged(auth, async user => {
     syncFailed = true;
   }
   try {
-    const snapshot = await get(ref(rtdb, 'leaderboard'));
-    users = snapshot.val() || {};
-    period.disabled = false;
-    render();
+    await loadLeaderboard();
   } catch (err) {
     console.error('Failed to load leaderboard', err);
     status.textContent = '無法載入排行榜，請稍後再試。';

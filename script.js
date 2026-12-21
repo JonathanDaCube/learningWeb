@@ -15,6 +15,7 @@ import {
 import { syncLeaderboard } from './leaderboard-data.js';
 import { getDailyQuiz } from './daily-quiz-data.js';
 import { hongKongDate } from './hong-kong-date.mjs';
+import { setupAccountSettings } from './account-settings.js';
 
 const QUIZ_KEY = 'chinese-daily-quiz-scores';
 const LANG_KEY = 'chinese-quiz-lang';
@@ -50,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentUser = user;
     userNameSpan.textContent = user.displayName || user.email || '';
     signoutBtn.style.display = 'inline-block';
+    setupAccountSettings(user);
     // render UI after auth
     if (langSelect) {
       langSelect.value = currentLang;

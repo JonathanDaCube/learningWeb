@@ -10,7 +10,10 @@
   <nav class="site-nav" aria-label="網站導覽">
     <div class="sidebar-account">
       <span id="user-name"></span>
-      <button id="signout-btn" class="btn ghost" style="display:none">登出</button>
+      <div class="account-actions">
+        <button id="signout-btn" class="btn ghost" style="display:none">登出</button>
+        <button id="settings-btn" class="btn ghost settings-btn" type="button" aria-label="帳戶設定" title="帳戶設定" hidden>&#9881;</button>
+      </div>
     </div>
     <div class="nav-links desktop-nav">
       <a href="index.html">每日測驗</a>
@@ -44,11 +47,27 @@
         <option value="weekly">本週</option>
         <option value="all-time">所有時間</option>
       </select>
+      <label for="leaderboard-group">年級及班別</label>
+      <select id="leaderboard-group">
+        <option value="">全部</option>
+        <optgroup label="年級">
+          <option value="S1">S1</option><option value="S2">S2</option><option value="S3">S3</option>
+          <option value="S4">S4</option><option value="S5">S5</option><option value="S6">S6</option>
+        </optgroup>
+        <optgroup label="班別">
+          <option>1A</option><option>1B</option><option>1C</option><option>1D</option><option>1E</option>
+          <option>2A</option><option>2B</option><option>2C</option><option>2D</option><option>2E</option>
+          <option>3A</option><option>3B</option><option>3C</option><option>3D</option><option>3E</option>
+          <option>4A</option><option>4B</option><option>4C</option><option>4D</option><option>4E</option>
+          <option>5A</option><option>5B</option><option>5C</option><option>5D</option><option>5E</option>
+          <option>6A</option><option>6B</option><option>6C</option><option>6D</option><option>6E</option>
+        </optgroup>
+      </select>
     </div>
     <p id="leaderboard-status" role="status" aria-live="polite">載入中…</p>
     <div class="table-scroll">
       <table id="leaderboard-table" hidden>
-        <thead><tr><th scope="col">排名</th><th scope="col">學習者</th><th scope="col">總分</th><th scope="col">平均分數</th><th scope="col">連續天數</th><th scope="col">連續週數</th></tr></thead>
+        <thead><tr><th scope="col">排名</th><th scope="col">名稱</th><th scope="col">班別</th><th scope="col">總分</th><th scope="col">平均分數</th><th scope="col">連續天數</th><th scope="col">連續週數</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
