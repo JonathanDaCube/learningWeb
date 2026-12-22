@@ -25,9 +25,11 @@ test('new quiz bank contains the requested formats with ten valid questions each
     assert.ok(validateQuiz(quiz), id);
     for (const lang of ['traditional', 'simplified']) {
       assert.equal(quiz[lang].questions.length, 10, id);
+      assert.equal(new Set(quiz[lang].questions.map(question => question.q)).size, 10, id);
       for (const question of quiz[lang].questions) {
         assert.equal(question.choices.length, id.startsWith('tf-') ? 3 : 4, id);
         assert.equal(new Set(question.choices).size, question.choices.length, id);
+        assert.doesNotMatch(question.q, /回答了下面哪個問題|回答了下面哪个问题/, id);
       }
     }
   }
